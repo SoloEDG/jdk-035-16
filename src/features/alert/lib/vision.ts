@@ -1,6 +1,7 @@
 import { directions, sameCell, type Cell, type Direction } from "@/shared/grid";
 import type { Level } from "@/shared/world";
-import { terrainAt, terrainRules } from "@/features/map";
+import { terrainAt } from "@/features/map/lib/layout";
+import { terrainRules } from "@/features/map/model/terrain";
 
 function occluded(level: Level, start: Cell, end: Cell) {
   let { x, y } = start;
@@ -40,3 +41,15 @@ export function canSee(level: Level, origin: Cell, facing: Direction, target: Ce
   return forward > 0 && Math.abs(side) <= forward && dx ** 2 + dy ** 2 <= 25
     && !occluded(level, origin, target);
 }
+
+export {
+  bodySamples,
+  canSeePoint,
+  exposureState,
+  inspectPoint,
+  measureCornerExposure,
+  PLAYER_LATERAL_WIDTH,
+  previewCorner
+} from "./bodyVision";
+export { previewCorner as cornerVisibility, previewCorner as getCornerPreview } from "./bodyVision";
+export type { GuardCornerExposure, PointInspection } from "./bodyVision";

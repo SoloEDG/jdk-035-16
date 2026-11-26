@@ -2,6 +2,7 @@ import { cellKey, type Cell, type Direction } from "@/shared/grid";
 import type { Footstep, GuardPerception, Level } from "@/shared/world";
 import { canSee } from "../lib/vision";
 import { soundField } from "../lib/sound";
+import type { GuardCornerExposure } from "../lib/bodyVision";
 
 interface Sensor {
   readonly id: string;
@@ -10,7 +11,8 @@ interface Sensor {
 }
 
 export function measure(level: Level, sensors: readonly Sensor[], trace: readonly Cell[],
-  footsteps: readonly Footstep[], previous: readonly GuardPerception[], sightGain: number): GuardPerception[] {
+  footsteps: readonly Footstep[], previous: readonly GuardPerception[], sightGain: number,
+  cornerExposure: readonly GuardCornerExposure[] = []): GuardPerception[] {
   const sounds = footsteps.map((step) => ({ step, field: soundField(level, step) }));
   return sensors.map((sensor) => {
     let visible: Cell | undefined;
@@ -25,8 +27,28 @@ export function measure(level: Level, sensors: readonly Sensor[], trace: readonl
         soundCell = step.cell;
       }
     }
-    const points = previous.find((reading) => reading.id === sensor.id)?.points ?? 0;
-    const next = visible || heard > 0 ? points + (visible ? sightGain : 0) + heard * 8 : points - 21;
+    const previousPoints = previous.find((reading) => reading.id === sensor.id)?.points ?? 0;
+    const corner = cornerExposure.find((report) => report.id === sensor.id);
+
+    if (corner) {
+      const seen = corner.exposure > 0;
+      const points = seen || heard > 0
+        ? previousPoints + sightGain * corner.exposure + heard * 8
+        : previousPoints - 21;
+      const clue = seen
+        ? { cell: corner.witness ?? visible ?? trace.at(-1) ?? sensor.cell, source: "sight" as const }
+        : soundCell ? { cell: soundCell, source: "sound" as const } : null;
+      return {
+        id: sensor.id,
+        points: Math.max(0, Math.min(100, Math.round(points))),
+        sawPlayer: seen,
+        heard,
+        clue,
+        corner: corner.segments
+      };
+    }
+
+    const next = visible || heard > 0 ? previousPoints + (visible ? sightGain : 0) + heard * 8 : previousPoints - 21;
     const clue = visible ? { cell: visible, source: "sight" } as const
       : soundCell ? { cell: soundCell, source: "sound" } as const : null;
     return { id: sensor.id, points: Math.max(0, Math.min(100, next)), sawPlayer: !!visible, heard, clue };

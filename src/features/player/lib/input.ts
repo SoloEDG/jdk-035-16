@@ -15,10 +15,20 @@ const commands: Record<string, Command> = {
 
 const modes: Record<string, Stance> = { "1": "crouch", "2": "walk", "3": "dash" };
 
-export function keyboardIntent(event: KeyboardEvent) {
+export interface KeyboardIntent {
+  command?: Command;
+  stance?: Stance;
+  corner?: "toggle" | "cancel";
+}
+
+export function keyboardIntent(event: KeyboardEvent): KeyboardIntent | null {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return null;
   if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return null;
   if (event.key === " " && event.target instanceof HTMLElement && event.target.closest("button")) return null;
   const key = event.key.toLowerCase();
-  return { command: commands[key], stance: modes[key] };
+  const corner = key === "q" ? "toggle" as const : key === "escape" ? "cancel" as const : undefined;
+  const command = commands[key];
+  const stance = modes[key];
+  if (!command && !stance && !corner) return null;
+  return { command, stance, corner };
 }

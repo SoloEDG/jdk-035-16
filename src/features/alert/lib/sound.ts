@@ -1,6 +1,7 @@
 import { cellKey, type Cell } from "@/shared/grid";
 import type { Footstep, Level } from "@/shared/world";
-import { neighbors, terrainAt, terrainRules } from "@/features/map";
+import { neighbors, terrainAt } from "@/features/map/lib/layout";
+import { terrainRules } from "@/features/map/model/terrain";
 
 export function soundField(level: Level, origin: Footstep) {
   const best = new Map<string, number>([[cellKey(origin.cell), origin.volume]]);

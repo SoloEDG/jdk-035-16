@@ -26,3 +26,14 @@ export function facingBetween(from: Cell, to: Cell): Direction {
   if (from.x > to.x) return "west";
   return from.y < to.y ? "south" : "north";
 }
+
+export function oppositeDirection(direction: Direction): Direction {
+  const opposites = { north: "south", south: "north", east: "west", west: "east" } as const satisfies Record<Direction, Direction>;
+  return opposites[direction];
+}
+
+export function isPerpendicular(first: Direction, second: Direction): boolean {
+  const a = directions[first];
+  const b = directions[second];
+  return a.x * b.x + a.y * b.y === 0;
+}
